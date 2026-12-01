@@ -282,7 +282,6 @@ subroutine dyn_readnl(NLFileName)
    par = initmpi(se_npes)
    call initomp()
 
-   if (se_fvm_supercycling < 0) se_fvm_supercycling = se_rsplit
    ! Go ahead and enforce ne = 0 for refined mesh runs
    if (se_refined_mesh) then
       se_ne = 0
@@ -538,7 +537,7 @@ subroutine dyn_init(cam_runtime_opts, dyn_in, dyn_out)
    use cam_pio_utils,       only: clean_iodesc_list
    use cam_abortutils,      only: check_allocate
    use spmd_utils,          only: iam, masterproc
-   use cam_constituents,    only: num_advected, num_constituents, const_is_wet
+   use cam_constituents,    only: num_advected, num_constituents
    use cam_constituents,    only: const_name, const_longname, const_diag_name
    use cam_constituents,    only: const_get_index, const_qmin
    use cam_constituents,    only: const_is_wet, const_is_advected
@@ -1378,6 +1377,7 @@ subroutine read_inidat(dyn_in)
    use cam_grid_support,     only: cam_grid_id, cam_grid_get_gcid, cam_grid_get_latvals
    use cam_grid_support,     only: cam_grid_get_lonvals, cam_grid_dimensions, max_hcoordname_len
    use inic_analytic,        only: analytic_ic_active, analytic_ic_set_ic
+   use inic_analytic_utils,  only: analytic_ic_is_moist
    use cam_initfiles,        only: pertlim, initial_file_get_id, topo_file_get_id
    use cam_constituents,     only: num_advected, const_name
    use cam_constituents,     only: const_is_water_species, const_qmin, const_is_wet
@@ -1831,7 +1831,10 @@ subroutine read_inidat(dyn_in)
 
    do m_cnst = 1, num_advected
 
-      if (analytic_ic_active() .and. const_is_water_species(advected_constituent_index(m_cnst))) cycle
+      ! skip over water species only if analytic ICs are moist
+      if (analytic_ic_active() .and. const_is_water_species(advected_constituent_index(m_cnst))) then
+         if (analytic_ic_is_moist()) cycle
+      end if
 
       found = dyn_field_exists(fh_ini, trim(const_ic_name(m_cnst)), required=.false.)
 

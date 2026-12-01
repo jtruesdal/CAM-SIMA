@@ -302,8 +302,7 @@ subroutine fill_halo_fvm_prealloc(cellghostbuf,elem,fvm,hybrid,nets,nete,ndepth,
     use control_mod,            only: rsplit
     use dimensions_mod,         only: qsize, qsize_d
     use dimensions_mod,         only: fvm_supercycling
-    use dimensions_mod,         only: nc,nhe, nhc, nlev,ntrac, ntrac,ns, nhr, use_cslam
-    use dimensions_mod,         only: large_Courant_incr
+    use dimensions_mod,         only: nc,nhe, nhc, nlev,ntrac,ns, nhr, use_cslam
 
     type (parallel_t), intent(inout) :: par
     type (element_t),intent(inout)   :: elem(:)
