@@ -20,12 +20,12 @@ module element_mod
 
     ! prognostics must match those in prim_restart_mod.F90
     ! vertically-lagrangian code advects dp3d instead of ps
-    ! tracers Q, Qdp always use 2 level time scheme
+    ! Qdp has 2 time levels, or 1 with CSLAM unless gll_advect_q (see allocation below)
 
     real(kind=r8), allocatable :: v(:,:,:,:,:)    ! velocity
     real(kind=r8), allocatable :: T(:,:,:,:)      ! temperature
     real(kind=r8), allocatable :: dp3d(:,:,:,:)   ! dry delta p on levels
-    real(kind=r8), allocatable :: Qdp(:,:,:,:,:)  ! Tracer mass
+    real(kind=r8), allocatable :: Qdp(:,:,:,:,:)  ! GLL tracer mass (np,np,nlev,1:qsize,tl); tracer layout in dimensions_mod
 
     real(kind=r8) :: psdry(np,np)  ! dry surface pressure
     real(kind=r8) :: phis(np,np)   ! surface geopotential (prescribed)

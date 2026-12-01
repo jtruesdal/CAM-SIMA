@@ -535,10 +535,9 @@ contains
     !        derived%omega           =
     ! Tracers are always vertically lagrangian.
     ! ===============
-    ! Advect tracers if their count is > 0.
-    ! special case in CAM: if CSLAM tracers are turned on , qsize=1 but this tracer should
-    ! not be advected.  This will be cleaned up when the physgrid is merged into CAM trunk
-    ! Currently advecting all species
+    ! Advect the GLL tracers. With CSLAM they (the thermodynamically active
+    ! species) are advected on the GLL grid only with gll_advect_q; otherwise
+    ! they are refreshed from the CSLAM tracers (cslam2gll) after the remap.
     if (.not.use_cslam .or. gll_advect_q) then
       call t_startf('prim_advec_tracers_remap')
       if (use_cslam) then

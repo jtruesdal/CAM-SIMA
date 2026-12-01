@@ -535,7 +535,7 @@ subroutine dyn_init(cam_runtime_opts, dyn_in, dyn_out)
    use dyn_grid,            only: elem, fvm, hvcoord
    use dyn_grid,            only: TimeLevel
    use cam_pio_utils,       only: clean_iodesc_list
-   use cam_abortutils,      only: check_allocate
+   use cam_abortutils,      only: check_allocate, endrun
    use spmd_utils,          only: iam, masterproc
    use cam_constituents,    only: num_advected, num_constituents
    use cam_constituents,    only: const_name, const_longname, const_diag_name
@@ -645,6 +645,18 @@ subroutine dyn_init(cam_runtime_opts, dyn_in, dyn_out)
      end if
    end do
 
+   ! The CCPP constituent table packs the advected constituents first, so they are
+   ! host constituents 1:num_advected, in host order. The SE dycore relies on this:
+   ! its tracer arrays (CSLAM fvm%c, and GLL Qdp without CSLAM) are indexed with host
+   ! constituent indices (thermodynamic_active_species_idx, wv_idx, ...).
+   ! Water vapor is not necessarily constituent 1; use wv_idx.
+   do m=1, num_advected
+     if (advected_constituent_index(m) /= m) then
+       call endrun(subname//': advected constituents are not host constituents 1:num_advected;'// &
+                   ' the SE dycore requires this ordering')
+     end if
+   end do
+
    ! Finalize statediag_numtrac now that the number of advected
    ! constituents is known (qsize is set by dimensions_mod_init, which runs
    ! after cam_register_constituents).
@@ -653,7 +665,7 @@ subroutine dyn_init(cam_runtime_opts, dyn_in, dyn_out)
       write(iulog, '(a,i0)') 'dyn_init: final statediag_numtrac = ', statediag_numtrac
    end if
 
-   ! Now allocate and set condenstate vars
+   ! Names and remap settings of the GLL tracers (1:qsize, see dimensions_mod)
    allocate(cnst_name_gll(qsize), stat=iret, errmsg=errmsg)
    call check_allocate(iret, subname, 'cnst_name_gll(qsize)', &
                        file=__FILE__, line=__LINE__, errmsg=errmsg)
@@ -1556,7 +1568,7 @@ subroutine read_inidat(dyn_in)
       ! Map each GLL tracer slot to its constituent index
       do m_cnst = 1, qsize
          if (use_cslam) then
-            ! with CSLAM the GLL tracers are the condensate-loading water species
+            ! with CSLAM the GLL tracers are the thermodynamically active species
             ! (qsize = thermodynamic_active_species_num):
             m_ind(m_cnst) = thermodynamic_active_species_idx(m_cnst)
          else
@@ -1755,9 +1767,11 @@ subroutine read_inidat(dyn_in)
    ! Data is only read in on GLL so if FVM tracers are active,
    ! interpolation is performed.
    !
+   ! qtmp holds the advected constituents (host constituents 1:num_advected).
+   !
    ! If analytic ICs are being used, we allow constituents in an initial
-   ! file to overwrite mixing ratios set by the default constituent initialization
-   ! except for the water species.
+   ! file to overwrite mixing ratios set by the default constituent initialization,
+   ! except for the water species when the analytic ICs are moist.
 
    if (ntrac > qsize) then
       if (ntrac < num_advected) then

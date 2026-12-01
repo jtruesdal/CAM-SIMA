@@ -24,7 +24,8 @@ module fvm_control_volume_mod
                 ! = 3 (nhr=2; nhe=2)
 
   type, public :: fvm_struct
-    ! fvm tracer mixing ratio: (kg/kg)
+    ! fvm tracer mixing ratio: (kg/kg); last index = host constituent index (1:ntrac,
+    ! the advected constituents; see dimensions_mod)
     real(kind=r8), allocatable :: c(:,:,:,:)
     real(kind=r8), allocatable :: se_flux(:,:,:,:)
 
@@ -157,6 +158,7 @@ module fvm_control_volume_mod
     real(kind=r8)           , allocatable :: norm_elem_coord_physgrid(:,:,:)
     real(kind=r8)           , allocatable :: Dinv_physgrid(:,:,:,:)
 
+    ! tracer forcing on the fvm and physics grids; tracer index as for c
     real(kind=r8)           , allocatable :: fc(:,:,:,:)
     real(kind=r8)           , allocatable :: fc_phys(:,:,:,:)
     real(kind=r8)           , allocatable :: ft(:,:,:)

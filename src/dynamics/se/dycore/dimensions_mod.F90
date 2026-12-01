@@ -6,20 +6,22 @@ module dimensions_mod
   private
 
   !
-  ! The variables below hold indices of water vapor and condensate loading tracers as well as
-  ! associated heat capacities (initialized in dyn_init):
+  ! Tracer layouts (set in dyn_init):
   !
-  !   qsize_condensate_loading_idx     = index of water tracers included in condensate loading according to CAM physics
-  !   qsize_condensate_loading_idx_gll = index of water tracers included in condensate loading terms for SE tracers
+  !   GLL (SE) tracers, Qdp(:,:,:,1:qsize,:):
+  !     with CSLAM:    the thermodynamically active species in species order
+  !                    (qsize = thermodynamic_active_species_num; map with
+  !                    thermodynamic_active_species_idx_dycore)
+  !     without CSLAM: the advected constituents, i.e. host constituents
+  !                    1:num_advected (qsize = num_advected)
+  !   CSLAM tracers, fvm%c(:,:,:,1:ntrac): host constituents 1:num_advected
   !
-  ! Note that when running without CSLAM then
+  ! CCPP packs the advected constituents first, so host constituent indices can be used
+  ! directly for the advected-constituent arrays (dyn_init checks this). Water vapor
+  ! is not necessarily constituent 1: use wv_idx (host) or wv_idx_dycore (GLL).
   !
-  !   qsize_condensate_loading_idx_gll = qsize_condensate_loading_idx
-  !
-  ! but when running with CSLAM then SE tracers are only the water tracers included in the condensate loading
-  !
-  character(len=16),  allocatable, public :: cnst_name_gll(:)     ! constituent names for SE tracers
-  character(len=128), allocatable, public :: cnst_longname_gll(:) ! long name of SE tracers
+  character(len=16),  allocatable, public :: cnst_name_gll(:)     ! names of the GLL tracers (1:qsize)
+  character(len=128), allocatable, public :: cnst_longname_gll(:) ! long names of the GLL tracers (1:qsize)
 
   integer, parameter, public :: np = NP
   integer, parameter, public :: nc = 3    !cslam resolution
@@ -49,6 +51,8 @@ module dimensions_mod
 
   integer, public :: fvm_supercycling
 
+  ! vertical remap algorithm per tracer: kord_tr for the GLL tracers (1:qsize),
+  ! kord_tr_cslam for the CSLAM tracers (1:ntrac)
   integer, allocatable, public :: kord_tr(:), kord_tr_cslam(:)
 
   ! Minimum mixing ratio of each CSLAM tracer, in CSLAM tracer index space
