@@ -748,9 +748,15 @@ contains
     ! auto-set cslam_q_filter_nsub for the CSLAM-grid del4 Q filter
     !
     if (use_cslam .and. cslam_q_filter) then
-      ! Smallest CSLAM cell area = 0.833 * mean cell area on the equiangular
-      ! gnomonic cubed sphere.
-      min_area_fvm_m2 = 0.83_r8*4.0_r8*pi/real(6*ne*ne*nc*nc, r8)*rearth*rearth
+      if (ne > 0) then
+        ! Smallest CSLAM cell area = 0.833 * mean cell area on the equiangular
+        ! gnomonic cubed sphere.
+        min_area_fvm_m2 = 0.83_r8*4.0_r8*pi/real(6*ne*ne*nc*nc, r8)*rearth*rearth
+      else
+        ! Refined mesh (ne = 0): estimate from the smallest element on the mesh
+        ! (min_area is the global minimum element area on the unit sphere)
+        min_area_fvm_m2 = min_area/real(nc*nc, r8)*rearth*rearth
+      end if
       lam4_fvm = 1.25_r8*(8.0_r8/min_area_fvm_m2)**2
       dt_max_cslam_q_filter = s_hypervis/(cslam_q_filter_nu_fac*nu_p*lam4_fvm)
       cslam_q_filter_nsub = max(1, ceiling(dt_tracer_fvm_actual/dt_max_cslam_q_filter))

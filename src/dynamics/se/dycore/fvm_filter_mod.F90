@@ -46,6 +46,7 @@ contains
     use bndry_mod      , only: ghost_exchange
     use physconst      , only: rearth
     use control_mod    , only: cslam_q_filter_nsub, cslam_q_filter_nu_fac, nu_p
+    use air_composition, only: wv_idx   ! fvm%c holds host constituents 1:ntrac
     type (fvm_struct)   , intent(inout) :: fvm(:)
     type (hybrid_t)     , intent(in)    :: hybrid
     integer             , intent(in)    :: nets, nete, kmin, kmax
@@ -53,7 +54,6 @@ contains
     logical             , intent(in)    :: limiter  ! Zalesak FCT limiter on face fluxes
     logical             , intent(in)    :: xdiff    ! cross-diffusion (non-orthogonality) correction
 
-    integer       , parameter :: ixwv_fvm = 1
     real (kind=r8)            :: rearth4_inv        ! = 1 / rearth^4
     real (kind=r8)            :: nu4k               ! cslam_q_filter_nu_fac * nu_p / rearth^4
 
@@ -93,7 +93,7 @@ contains
     real (kind=r8) :: dt_sub
     integer        :: ie, k, q, i, j, kblk, kptr, isub
 
-    q           = ixwv_fvm
+    q           = wv_idx
     kblk        = kmax - kmin + 1
     rearth4_inv = 1.0_r8 / (rearth*rearth*rearth*rearth)
     nu4k        = cslam_q_filter_nu_fac * nu_p * rearth4_inv

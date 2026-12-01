@@ -161,12 +161,12 @@
     </desc>
     <values>
       <value>none</value>
-      <value hgrid="ne0np4CONUS.ne30x8">atm/cam/coords/ne0np4CONUS.ne30x8.g</value>
-      <value hgrid="ne0np4TESTONLY.ne5x4">atm/cam/coords/ne0np4EQFACE.ne5x4.g</value>
-      <value hgrid="ne0np4.ARCTIC.ne30x4">atm/cam/coords/ne30x4_EXODUS_ARCTIC_c191009.g</value>
-      <value hgrid="ne0np4.ARCTICGRIS.ne30x8">atm/cam/coords/ne30x8_EXODUS_ARCTICGRIS_c191209.g</value>
-      <value hgrid="ne0np4.POLARCAP.ne30x4">atm/cam/coords/POLARCAP_ne30x4_EXODUS_c220531.nc</value>
-      <value hgrid="ne0np4.NATL.ne30x8">atm/cam/coords/NATL_ne30x8_EXODUS_c201016.nc</value>
+      <value hgrid="ne0np4CONUS.ne30x8">$DIN_LOC_ROOT/atm/cam/coords/ne0np4CONUS.ne30x8.g</value>
+      <value hgrid="ne0np4TESTONLY.ne5x4">$DIN_LOC_ROOT/atm/cam/coords/ne0np4EQFACE.ne5x4.g</value>
+      <value hgrid="ne0np4.ARCTIC.ne30x4">$DIN_LOC_ROOT/atm/cam/coords/ne30x4_EXODUS_ARCTIC_c191009.g</value>
+      <value hgrid="ne0np4.ARCTICGRIS.ne30x8">$DIN_LOC_ROOT/atm/cam/coords/ne30x8_EXODUS_ARCTICGRIS_c191209.g</value>
+      <value hgrid="ne0np4.POLARCAP.ne30x4">$DIN_LOC_ROOT/atm/cam/coords/POLARCAP_ne30x4_EXODUS_c220531.nc</value>
+      <value hgrid="ne0np4.NATL.ne30x8">$DIN_LOC_ROOT/atm/cam/coords/NATL_ne30x8_EXODUS_c201016.nc</value>
     </values>
   </entry>
   <entry id="se_ne">
