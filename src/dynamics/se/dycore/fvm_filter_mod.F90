@@ -47,6 +47,7 @@ contains
     use physconst      , only: rearth
     use control_mod    , only: cslam_q_filter_nsub, cslam_q_filter_nu_fac, nu_p
     use air_composition, only: wv_idx   ! fvm%c holds host constituents 1:ntrac
+    use cam_abortutils , only: check_allocate
     type (fvm_struct)   , intent(inout) :: fvm(:)
     type (hybrid_t)     , intent(in)    :: hybrid
     integer             , intent(in)    :: nets, nete, kmin, kmax
@@ -56,6 +57,9 @@ contains
 
     real (kind=r8)            :: rearth4_inv        ! = 1 / rearth^4
     real (kind=r8)            :: nu4k               ! cslam_q_filter_nu_fac * nu_p / rearth^4
+    integer                   :: iret
+    character(len=256)        :: errmsg
+    character(len=*), parameter :: subname = 'apply_cslam_q_filter_del4'
 
     real (kind=r8), allocatable :: L(:,:,:,:)      ! (0:nc+1, 0:nc+1, kmin:kmax, nets:nete); ring-1 halo only
     !
@@ -99,13 +103,18 @@ contains
     nu4k        = cslam_q_filter_nu_fac * nu_p * rearth4_inv
     dt_sub      = dt_fvm / real(cslam_q_filter_nsub, r8)
 
-    allocate(L(0:nc+1, 0:nc+1, kmin:kmax, nets:nete))
+    allocate(L(0:nc+1, 0:nc+1, kmin:kmax, nets:nete), stat=iret, errmsg=errmsg)
+    call check_allocate(iret, subname, 'L', file=__FILE__, line=__LINE__, errmsg=errmsg)
     L = 0.0_r8
     if (limiter) then
-       allocate(Fx(0:nc  , 1:nc  , kmin:kmax, nets:nete))
-       allocate(Fy(1:nc  , 0:nc  , kmin:kmax, nets:nete))
-       allocate(Rp(0:nc+1, 0:nc+1, kmin:kmax, nets:nete))
-       allocate(Rm(0:nc+1, 0:nc+1, kmin:kmax, nets:nete))
+       allocate(Fx(0:nc  , 1:nc  , kmin:kmax, nets:nete), stat=iret, errmsg=errmsg)
+       call check_allocate(iret, subname, 'Fx', file=__FILE__, line=__LINE__, errmsg=errmsg)
+       allocate(Fy(1:nc  , 0:nc  , kmin:kmax, nets:nete), stat=iret, errmsg=errmsg)
+       call check_allocate(iret, subname, 'Fy', file=__FILE__, line=__LINE__, errmsg=errmsg)
+       allocate(Rp(0:nc+1, 0:nc+1, kmin:kmax, nets:nete), stat=iret, errmsg=errmsg)
+       call check_allocate(iret, subname, 'Rp', file=__FILE__, line=__LINE__, errmsg=errmsg)
+       allocate(Rm(0:nc+1, 0:nc+1, kmin:kmax, nets:nete), stat=iret, errmsg=errmsg)
+       call check_allocate(iret, subname, 'Rm', file=__FILE__, line=__LINE__, errmsg=errmsg)
        Rp = 1.0_r8
        Rm = 1.0_r8
     end if

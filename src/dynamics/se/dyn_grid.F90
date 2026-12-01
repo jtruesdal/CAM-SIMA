@@ -314,10 +314,20 @@ subroutine model_grid_init()
       ! and TimeLevel%nstep are set, so restart reading and all downstream
       ! initialization see the final timestep.
       rsplit = auto_rsplit(dtime/real(nsplit,r8), hvcoord%hyai(1)*hvcoord%ps0)
+      ! with an explicit se_fvm_supercycling, round up to a multiple of it
+      ! (a larger rsplit only shortens the dynamics timestep)
+      if (fvm_supercycling > 0) then
+         rsplit = fvm_supercycling*((rsplit + fvm_supercycling - 1)/fvm_supercycling)
+      end if
       if (masterproc) write(iulog,'(a,i0)') 'dyn_grid_init: automatic (se_rsplit=-1) rsplit = ', rsplit
    end if
    ! default (se_fvm_supercycling < 0): inherit rsplit
    if (fvm_supercycling     < 0) fvm_supercycling     = rsplit
+   if (use_cslam) then
+      if (fvm_supercycling == 0 .or. mod(rsplit, max(fvm_supercycling,1)) /= 0) then
+         call endrun(subname//': rsplit must be a positive multiple of se_fvm_supercycling')
+      end if
+   end if
    tstep = dtime / real(nsplit*qsplit*rsplit, r8)
    TimeLevel%nstep = get_nstep()*nsplit*qsplit*rsplit
 

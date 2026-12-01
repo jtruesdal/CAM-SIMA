@@ -321,8 +321,10 @@ subroutine fill_halo_fvm_prealloc(cellghostbuf,elem,fvm,hybrid,nets,nete,ndepth,
       end if
       !
       ! PARAMETER ERROR CHECKING
+      ! (automatic rsplit = -1 and default fvm_supercycling < 0 are resolved
+      !  later, in model_grid_init, which repeats this check)
       !
-      if (qsize>0.and.mod(rsplit,fvm_supercycling)/=0) then
+      if (qsize>0.and.rsplit>0.and.fvm_supercycling>0.and.mod(rsplit,fvm_supercycling)/=0) then
         if (par%masterproc) then
           write(iulog,*)'cannot supercycle fvm tracers with respect to se tracers'
           write(iulog,*)'with this choice of rsplit =',rsplit

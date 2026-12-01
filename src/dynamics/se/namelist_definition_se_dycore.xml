@@ -12,7 +12,7 @@
       Set for refined exodus meshes (variable viscosity).
       Viscosity in namelist specified for regions with a resolution equivilant
       to a uniform grid with se_ne = se_fine_ne.
-      Default: -1 (not used)
+      Default: 0 (not used)
     </desc>
     <values>
       <value>0</value>
